@@ -1,0 +1,215 @@
+\documentclass[11pt, a4paper]{article}
+\usepackage[a4paper, margin=2.5cm]{geometry}
+\usepackage{amsmath, amssymb}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\setlist[itemize]{label=-}
+\setlist[enumerate]{label=(\roman*)}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\definecolor{primary}{HTML}{1E3A5F}
+\definecolor{accent}{HTML}{2B6CB0}
+\definecolor{warn}{HTML}{9B2C2C}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=primary,
+    urlcolor=accent,
+    pdftitle={RESEARCH START V2 -- Systematization of the Re-Lo Framework (Reset Specification)},
+    pdfauthor={SectorPulse Ledger}
+}
+
+\title{\textcolor{primary}{\textbf{RESEARCH START V2}}\\
+\large Systematization of the Re-Lo Framework: Reset Specification\\
+Research Question, Binding Axioms, and Anti-Hallucination Protocol}
+\author{SectorPulse Ledger (Cycles 5384--6039)}
+\date{2026-11-24}
+
+\begin{document}
+\maketitle
+
+\noindent\textbf{Purpose.} This document replaces the original \texttt{RESEARCH START}
+specification. The original document induced a hallucination chain (Cycles 1--5384: proofs
+without artifacts, periodic maps declared chaotic, hindsight gating, asymmetric benchmarks).
+V2 continues the same research with \emph{formulas + rules} that make the chain structurally
+impossible: nothing is assertable that is not contained in a CSV cell.
+
+\begin{quote}
+\textcolor{warn}{\textbf{DEPRECATED (Cycles 6041--6042). Do not reuse.}} Cycle 6039 is not
+authoritative. Axiom A3 states $e^{-1/\rho}$ as exact (it is a limit), Axiom A6 rests
+partly on Cycles 6017/6018 with caveats, and Axiom A7 cites a bound
+($W_1 \le \sqrt{m}\,\mathrm{MSW}_1$) that is false and a ``0/240 violations'' figure
+with an undocumented tolerance. Use \texttt{QUESTION.md} instead.
+\end{quote}
+
+\emph{Former status line (superseded):} Cycles 6021--6026 and 6039 were marked as audited
+and authoritative; Cycles 6027--6038 as unverified.
+
+\section{The Research Question}
+
+\subsection{Main question (falsifiable)}
+
+\begin{quote}
+\textbf{Determine the boundary surface}
+\begin{equation}
+\Gamma \;=\; \bigl\{(\rho, h, \kappa)\;:\; \Delta(\rho,h,\kappa) = 0\bigr\},
+\qquad
+\Delta(\rho,h,\kappa) \;=\;
+\underbrace{c_{\mathrm{pure}}(\rho, q_{\mathrm{FA}})\, e^{-\alpha\,\bar e_h}}_{\text{causal Re-Lo}}
+\;-\;
+\underbrace{e^{-\alpha\,\bar e_{\mathrm{static}}(h)}}_{\text{prior-symmetric static}},
+\end{equation}
+\textbf{measured under the Causal Protocol (Axiom A2), and decide whether $\Gamma$ contains a}
+\textbf{Lyapunov-ordered component} $h^{*}(\kappa) \approx \ln(1/\kappa)/\lambda_1$ \textbf{and whether}
+\textbf{the False-Abort Ceiling (P4) reconstructs the window $[\rho_{\min}, \rho_{\max}]$.}
+\end{quote}
+
+Here $\rho = \tau_{\mathrm{reg}}/\tau_{\mathrm{exc}}$ is the Sampling Resonance Number, $h$ the
+prediction horizon, $\kappa$ the cross-regime mismatch, $q_{\mathrm{FA}}$ the within-regime
+false-abort hazard, and $c_{\mathrm{pure}}$ the pure-sector coverage of the causal controller.
+
+\subsection{Subproblems}
+
+\begin{center}
+\begin{tabular}{p{0.8cm} p{5.2cm} p{6.2cm} p{2.6cm}}
+\toprule
+\textbf{ID} & \textbf{Problem} & \textbf{Core formula} & \textbf{Status} \\
+\midrule
+P1 & Map the causal $\Delta$-surface (resolves the tension 6023 $\leftrightarrow$ 6030) &
+$\Delta(\rho,h,\kappa)$, $\rho\in[0.5,200]$, $h\in\{1,2,4,8,16\}$, $\kappa\in[0.007,0.35]$ & open \\
+P2 & Tail transfer: Kantorovich--Rubinstein bounds means only; gating needs quantiles &
+$\mathbb{P}_{\mu_t}(e>\varepsilon)\le \mathbb{P}_{\mu_{\mathrm{ref}}}(e>\varepsilon-K\delta) + \pi(c>\delta)$ & numerically validated (6035); formalization open \\
+P3 & $\hat K_i$ estimator with confidence + certificate &
+$K_i \le \|A_i\|_2 + Q_q(\|\Delta y\|/\|\Delta x\|)$;\; accept $\iff W_{c,1}\le (\varepsilon-\bar E_{\mathrm{ref}})/\hat K_i$ & closed form (6036); confidence open \\
+P4 & False-Abort Ceiling and window reconstruction &
+$\displaystyle \lim_{\rho\to\infty} c_{\mathrm{pure}} = \bigl(1+q_{\mathrm{FA}}\tau_{\mathrm{exc}}\bigr)^{-1}$ &
+\textcolor{warn}{unverified (Cycle 6027)}; GPU-MC $2^{22}$, deviation $<10^{-3}$ required \\
+P5 & Visibility Lemma: formal proof of the impossibility result &
+$|e_i(x)-e_i(x')| \le \|f_i(x)-f_i(x')\| + \|y(x)-y(x')\|$; the $y$-term is not $f_i$-measurable &
+counterexample empirical (6036); proof open \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Binding Axioms (Audited Ground Truth)}
+
+Do \emph{not} re-research the following; use them. Each axiom names the cycle that audited it.
+
+\begin{enumerate}
+\item[\textbf{A1}] \textbf{Generator.} $z_{t+1}=F(z_t;\theta_t)$, $y_t=H(z_t;\theta_t)$.
+``Chaotic / aperiodic'' may be asserted \emph{only} with an orbit-cycle check (length $\le 20000$,
+tolerance $10^{-9}$) \emph{and} numerical Lyapunov exponent $>0$.
+\emph{(Motivating counterexample: $r=3.45$ of the logistic map is exactly period-4; Cycle 6021.)}
+\item[\textbf{A2}] \textbf{Causal Protocol.} Any decision at time $t$ uses only $y_{\le t}$.
+Predict before reveal. $k_{\mathrm{locked}}$ is frozen during \textsc{Lock}. Training credit flows
+only on confirmed pairs. Standardization from a bounded burn-in prefix only.
+\item[\textbf{A3}] \textbf{Universal Exploitation Law (6016).}
+\[
+\eta \;=\; 1 - \frac{\mathbb{E}[\min(D,\tau_{\mathrm{exc}})]}{\mathbb{E}[D]};
+\qquad
+D\equiv\mu \Rightarrow \eta = \max(0,1-1/\rho);\quad
+D\sim\mathrm{Geom} \Rightarrow \eta = e^{-1/\rho}.
+\]
+\item[\textbf{A4}] \textbf{Monotonicity (6003).} If $\bar e(\rho)$ is non-increasing, then
+$\mathcal{J}(\rho)$ is strictly increasing on $(1,\infty)$. An interior maximizer exists
+\emph{iff} the error--resonance coupling satisfies
+\[
+\bar e'(\rho) \;>\; \frac{1}{\alpha}\left[\frac{1}{\rho^{2}(1-1/\rho)}
++ \frac{\beta e^{-\beta(\rho-1)}}{1-e^{-\beta(\rho-1)}}\right] \;>\; 0.
+\]
+\item[\textbf{A5}] \textbf{Static Dominance (6012a).} Every objective $F(\mathrm{coverage},\bar e)$
+with $F$ increasing in coverage and decreasing in error is dominated, in generator space, by the
+fully static generator. The mutation fitness for \emph{generators} is therefore
+$\Delta$, never $\mathcal{J}$.
+\item[\textbf{A6}] \textbf{Contrast Doctrine (6005/6018).} Purity value $=$ relative gain
+($\kappa$-insensitive, $0.70$--$0.92$) $\times$ absolute stakes $\times$ horizon weight.
+Purity pays iff $e_{\mathrm{global}}(h)-e_{\mathrm{oracle}}(h) > (\tau_{\mathrm{exc}}/\tau_{\mathrm{reg}})\,\bar e_{\text{in-regime}}$.
+\item[\textbf{A7}] \textbf{Two-Tier Gate (6039, verified).} Support filter ($W$, unsupervised)
+$+$ residual test (supervised). Fisher metric
+$c_i^2(x,x') = (x-x')^\top J_{f_i}^\top \Sigma_i^{-1} J_{f_i} (x-x')$ in closed form.
+Covariate tail bound: $0/240$ violations; concept shift breaks the raw bound (max $+0.93$),
+repaired by the visibility correction $\varepsilon \mapsto \varepsilon - \Delta g_{\max}$ (0 violations).
+\item[\textbf{A8}] \textbf{Causal Renewal (Cycle 6027 --- \textcolor{warn}{UNVERIFIED}).}
+\[
+c_{\mathrm{tot}} = \frac{S_c\bigl(\tfrac{1}{p_{\mathrm{eff}}} + \tfrac{p}{p_{\mathrm{eff}}} d_{\mathrm{det}}\bigr)}
+{\tfrac{1-S_c}{p} + S_c\bigl(\tfrac{1}{p_{\mathrm{eff}}} + \tfrac{p}{p_{\mathrm{eff}}} d_{\mathrm{det}}\bigr)},
+\qquad
+c_{\mathrm{pure}} = \frac{S_c/p_{\mathrm{eff}}}{\tfrac{1-S_c}{p} + S_c\bigl(\tfrac{1}{p_{\mathrm{eff}}} + \tfrac{p}{p_{\mathrm{eff}}} d_{\mathrm{det}}\bigr)},
+\]
+with $S_c = (1-p)^{\tau_{\mathrm{exc}}}$, $p_{\mathrm{eff}} = p + q_{\mathrm{FA}} - p\,q_{\mathrm{FA}}$.
+A8 is \emph{not} permission: its first research task is its own verification (P4).
+\end{enumerate}
+
+\section{Anti-Hallucination Protocol (Mandatory Law per Cycle)}
+
+\begin{itemize}
+\item[\textbf{R1}] \textbf{Artifact requirement.} Every cycle ships (i) an executable script,
+(ii) a CSV, (iii) every quoted number as a citable CSV cell. A cycle without artifacts is
+invalid and deleted.
+\item[\textbf{R2}] \textbf{Causality invariance.} The mechanical self-test (template:
+\texttt{test\_core\_v8.py}) must PASS and be linked in the cycle. Hindsight of any form
+(argmin against $y_{t+1}$, missing $k_{\mathrm{locked}}$, full-stream statistics) invalidates
+the cycle without discussion.
+\item[\textbf{R3}] \textbf{Aperiodicity force.} Every ``chaotic'' claim carries the orbit-cycle
+length and the numerical Lyapunov exponent.
+\item[\textbf{R4}] \textbf{Symmetry force.} Benchmarks are bilateral: identical priors
+(\texttt{prior\_dataset}, identical weight), identical slices, identical metric, abstention
+accounting on both sides.
+\item[\textbf{R5}] \textbf{Pre-registration.} Predictions enter the CSV header \emph{before}
+the run. Post-hoc changes are marked \texttt{POST-HOC:} or invalidate the cycle.
+\item[\textbf{R6}] \textbf{All-cells reporting.} No best-mode-only summaries. All modes,
+$\ge 5$ seeds, mean $\pm$ 95\,\% CI. Suspicious cells are quoted \emph{by name}
+(practice of Cycle 6039).
+\item[\textbf{R7}] \textbf{Revision discipline.} Contradicting an audited cycle
+(6001--6026, 6039) $\Rightarrow$ the new cycle begins with
+\texttt{REVISION OF CYCLE xxxx} and states the old status. Old entries are never overwritten.
+\item[\textbf{R8}] \textbf{Status marking.} Every cycle ends with
+\texttt{[VERIFIED]} / \texttt{[SELF-TESTED]} / \texttt{[UNVERIFIED]}. Only \texttt{[VERIFIED]}
+(external audit) may enter derived theory.
+\item[\textbf{R9}] \textbf{Formula disposition.} Every new formula carries exactly one of:
+(i) closed-form derivation, (ii) numerical identity check $\le 10^{-9}$ against Monte Carlo,
+(iii) explicit \texttt{CONJECTURE} marking. Mixed forms are invalid.
+\end{itemize}
+
+\section{Cycle Format Template (replaces Hypothesis/Verdict/Proof)}
+
+\begin{quote}\small\ttfamily
+### Cycle <n> - <Title>\\
+**Cluster:** \dots\\
+**Hypothesis:** \dots\\
+**Pre-registration:** <predictions before the run, quoted from the CSV header>\\
+**Artifacts:** <script.py, data.csv, test\_pass.log>\\
+**Causality-Test:** <PASS/FAIL + invariance ID>\\
+**Verdict:** valid | invalid | unverifiable\\
+**Proof:** <only with CSV-cell citations of the form file.csv:row/col=value>\\
+**Numerical evidence:** <table, every cell citable>\\
+**Status:** [VERIFIED|SELF-TESTED|UNVERIFIED]\\
+**Novelty Score:** \dots
+\end{quote}
+
+\section{Success and Abort Criteria}
+
+\textbf{Success (project close).} $\Gamma$ mapped (P1), P2--P5 closed, A8 verified, and the
+tension 6023 $\leftrightarrow$ 6030 resolved by one of exactly two verdicts:
+``$\Delta > 0$ only for $h \ge h^{*}(\kappa)$, Lyapunov-ordered'' \textbf{or}
+``$\Delta \le 0$ everywhere causally reachable''.
+
+\textbf{Abort.} Two consecutive sessions without a single CSV-substantiated new insight beyond
+the state of Cycle 6039 $\Rightarrow$ archive the framework as
+``characterized; advantage unproven''.
+
+\textbf{Hard bound.} No claim of a causal advantage without passing R1--R6. The current
+binding state is: $\Delta \le 0$ in the one-step case (6023); advantage unproven.
+
+\section{Context Pointers}
+
+\begin{itemize}
+\item Ledger: \texttt{SectorPulse.md} (6021--6026, 6039 binding; 6027--6038 unverified)
+\item Code: \texttt{relo\_lab/core\_v8.py} (causal, self-tested),
+      \texttt{relo\_lab/ot\_gate.py} (two-tier, self-tested)
+\item Plans: \texttt{OT\_GATE\_PLAN.md}, \texttt{OT\_GATE\_FORMULAS.md},
+      \texttt{FRAGESTELLUNG\_MUTATION.md}
+\end{itemize}
+
+\end{document}
